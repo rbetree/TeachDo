@@ -91,15 +91,24 @@ TeachDo/
 
 ## 快速开始
 
+需要 Python 3.8+ 与 Node.js。`start.py` 使用当前 Python 解释器安装依赖，并用同一解释器启动后端服务，建议先创建并激活虚拟环境。
+
 ### 方式一：使用 `start.py` 启动（推荐）
 
 ```bash
 cp env_template.txt .env
-source venv/bin/activate
+python -m venv venv             # 首次运行时创建虚拟环境
+source venv/bin/activate        # Windows：venv\Scripts\activate
 python start.py
 ```
 
-默认端口：前端 `5174`，主 API `6800`，大纲 `10001`，内容 `10011`，KB `9100`。
+`.env` 可选，未创建时使用默认配置启动。不激活虚拟环境时，可以直接使用虚拟环境内的解释器：
+
+```bash
+venv/bin/python start.py        # Windows：venv\Scripts\python.exe start.py
+```
+
+默认端口：前端 `5174`，主 API `6800`，大纲 `10001`，内容 `10011`，KB `9100`。端口被占用时会先尝试终止占用进程，仍无法释放则自动切换到下一个可用端口（仅本次启动生效）。
 
 常用启动命令：
 
@@ -124,6 +133,13 @@ source venv/bin/activate
 python start.py --tail
 ```
 
+其他参数：
+
+- `--parallel`：并行启动所有服务进程
+- `--timeout <秒>`：覆盖等待服务就绪的超时时间（默认按服务为 180 或 600 秒）
+- `--verbose-install`：安装依赖时实时打印输出
+- `--tail-all`：配合 `--tail`，同时跟随 `logs/install_*.log`
+
 说明：
 
 - `--no-install` 只跳过依赖安装，仍会启动 TeachDo 服务
@@ -135,9 +151,10 @@ python start.py --tail
 
 ```bash
 cd backend
-pip install -r requirements.txt
-python3 start_backend.py
+python start_backend.py
 ```
+
+`start_backend.py` 会自动安装依赖并检查端口占用。
 
 前端：
 

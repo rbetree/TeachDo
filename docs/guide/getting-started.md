@@ -6,31 +6,46 @@
 
 建议本机至少具备以下环境：
 
-- Python 3 与可用的虚拟环境
+- Python 3.8 或更高版本
 - Node.js 与 `npm`
 - 可访问项目依赖源的网络环境
-- 根目录 `.env` 配置文件（可由 `env_template.txt` 复制生成）
+- 根目录 `.env` 配置文件（可由 `env_template.txt` 复制生成；未创建时使用默认配置启动）
 
 ## 一键启动
 
-这是最推荐的本地启动方式，适合首次启动和日常开发。
+这是最推荐的本地启动方式，适合首次启动和日常开发。`start.py` 使用当前 Python 解释器安装依赖，并用同一解释器启动后端服务，建议先创建并激活虚拟环境。
 
 ```bash
 cp env_template.txt .env
-python3 start.py
+python -m venv venv             # 首次运行时创建虚拟环境
+source venv/bin/activate        # Windows：venv\Scripts\activate
+python start.py
+```
+
+不激活虚拟环境时，可以直接使用虚拟环境内的解释器：
+
+```bash
+venv/bin/python start.py        # Windows：venv\Scripts\python.exe start.py
 ```
 
 如果项目依赖已经安装完成，希望跳过安装阶段：
 
 ```bash
-python3 start.py --no-install
+python start.py --no-install
 ```
 
 如果需要实时查看聚合日志：
 
 ```bash
-python3 start.py --tail
+python start.py --tail
 ```
+
+其他常用参数：
+
+- `--parallel`：并行启动所有服务进程
+- `--timeout <秒>`：覆盖等待服务就绪的超时时间（默认按服务为 180 或 600 秒）
+- `--verbose-install`：安装依赖时实时打印输出
+- `--tail-all`：配合 `--tail`，同时跟随 `logs/install_*.log`
 
 默认端口如下：
 
@@ -40,6 +55,8 @@ python3 start.py --tail
 - PPT 内容服务：`10011`
 - 知识库服务：`9100`
 
+端口被占用时，`start.py` 会先尝试终止占用进程；仍无法释放时会自动切换到下一个可用端口（仅本次启动生效）。
+
 ## 分别启动前后端
 
 适合前后端联调或只关注单侧改动时使用。
@@ -48,9 +65,10 @@ python3 start.py --tail
 
 ```bash
 cd backend
-pip install -r requirements.txt
-python3 start_backend.py
+python start_backend.py
 ```
+
+`start_backend.py` 会自动安装依赖并检查端口占用。
 
 前端开发：
 
@@ -108,13 +126,13 @@ npm run build
 后端测试：
 
 ```bash
-venv/bin/python -m pytest backend -q
+venv/bin/python -m pytest backend -q   # Windows：venv\Scripts\python -m pytest backend -q
 ```
 
 接口冒烟：
 
 ```bash
-python3 scripts/verify_endpoints.py
+python scripts/verify_endpoints.py
 ```
 
 ## 路由速查
